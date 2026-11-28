@@ -997,17 +997,27 @@ function parseLeadsExcel(buffer) {
     DB.byDow = byDowFinal;
     DB.sameMonth = sameMonth;
 
-    // Rebuild year selector
+    // Rebuild year selector — auto-select most recent year+month after refresh
     var fyr = document.getElementById('fyr');
-    var curYr = fyr ? fyr.value : 'all';
     if (fyr) {
-      // Keep 'all' option, rebuild years
       while (fyr.options.length > 1) fyr.remove(1);
       YEARS.sort().reverse().forEach(function(yr) {
         var o = document.createElement('option');
         o.value = yr; o.textContent = yr; fyr.appendChild(o);
       });
-      if ([].slice.call(fyr.options).some(function(o){return o.value===curYr;})) fyr.value=curYr;
+      // Select the most recent year that has data
+      var latestYr = YEARS.slice().sort().reverse()[0] || 'all';
+      fyr.value = latestYr;
+    }
+    // Rebuild month opts and auto-select the most recent month
+    var fmo = document.getElementById('fmo');
+    if (fyr && fyr.value !== 'all') {
+      buildMonthOpts(fyr.value);
+      var moOpts = [].slice.call(fmo.options).map(function(o){return parseInt(o.value);}).filter(function(v){return !isNaN(v);});
+      if (moOpts.length > 0) {
+        var latestMo = Math.max.apply(null, moOpts);
+        fmo.value = String(latestMo);
+      }
     }
 
     apply();
